@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TA 8 - Unit 12 Vocab</title>
+<style>
+body{font-family:Arial;background:#0f172a;margin:0;color:#111}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:14px;box-shadow:0 8px 18px rgba(0,0,0,.2);margin-bottom:20px}
+h1{text-align:center;color:#22c55e}
+input,button{padding:10px;margin:6px 0;width:100%;border-radius:8px;border:1px solid #ccc}
+button{background:#22c55e;color:#fff;border:none;font-weight:bold}
+button:hover{background:#16a34a}
+.question{margin-bottom:15px;padding:10px;border-bottom:1px solid #ddd}
+.correct{color:green}
+.wrong{color:red}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+@media(max-width:600px){.container{padding:10px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Trắc nghiệm TA 8 - Unit 12 (Vocabulary)</h1>
+<div id="start" class="card">
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+<div id="quiz" class="card" style="display:none"></div>
+<div id="result" class="card" style="display:none"></div>
+<div class="card">
+<h3>Bảng kết quả</h3>
+<table id="table"></table>
+<button onclick="clearData()">Xóa bảng</button>
+</div>
+</div>
+<script>
+const words=[
+"planet","Mars","Mercury","Jupiter","Venus","Saturn","Neptune","Uranus","galaxy","solar","solar system","gravity","rocket","space","spaceship","telescope","UFO","crater","trace","creature","novel","fiction","science fiction","journey","repair","return","force","oppose","thrilling","manage","attack","explore","possibility","commander","soldier","alien","surface","support","meet","condition","atmosphere","climate","habitable","promising","unsuitable","wonder"
+];
+
+const meanings=[
+"hành tinh","sao Hỏa","sao Thủy","sao Mộc","sao Kim","sao Thổ","sao Hải Vương","sao Thiên Vương","thiên hà","thuộc mặt trời","hệ mặt trời","trọng lực","tên lửa","không gian","tàu vũ trụ","kính thiên văn","vật thể bay lạ","miệng núi lửa","dấu vết","sinh vật","tiểu thuyết","hư cấu","khoa học viễn tưởng","chuyến đi","sửa chữa","trở về","lực","phản đối","ly kỳ","xoay xở","tấn công","khám phá","khả năng","chỉ huy","người lính","người ngoài hành tinh","bề mặt","hỗ trợ","gặp","điều kiện","khí quyển","khí hậu","có thể ở được","đầy hứa hẹn","không phù hợp","kỳ quan"
+];
+
+let answers=[];
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let cls=document.getElementById("class").value;
+if(!name||!cls){alert("Nhập đủ thông tin");return}
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+renderQuiz();
+}
+
+function renderQuiz(){
+let html="";
+for(let i=0;i<46;i++){
+let correct=meanings[i];
+let opts=[correct];
+while(opts.length<4){
+let rand=meanings[Math.floor(Math.random()*46)];
+if(!opts.includes(rand)) opts.push(rand);
+}
+opts.sort(()=>Math.random()-0.5);
+answers[i]=opts.indexOf(correct);
+html+=`<div class='question'><b>${i+1}. ${words[i]}</b><br>`;
+opts.forEach((o,j)=>{
+html+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`;
+});
+html+="</div>";
+}
+html+="<button onclick='submitQuiz()'>Nộp bài</button> <button onclick='location.reload()'>Làm lại</button>";
+document.getElementById("quiz").innerHTML=html;
+}
+
+function submitQuiz(){
+let correct=0; let detail="";
+for(let i=0;i<46;i++){
+let q=document.querySelector(`input[name=q${i}]:checked`);
+if(q && q.value==answers[i]){
+correct++;
+detail+=`<p class='correct'>Câu ${i+1}: Đúng</p>`;
+}else{
+detail+=`<p class='wrong'>Câu ${i+1}: Sai (Đáp án: ${meanings[i]})</p>`;
+}
+}
+let score=(correct/46*10).toFixed(2);
+let res=`<h3>Kết quả</h3><p>Đúng: ${correct}/46</p><p>Điểm: ${score}</p>${detail}`;
+document.getElementById("result").innerHTML=res;
+document.getElementById("result").style.display="block";
+saveResult(correct,score);
+loadTable();
+}
+
+function saveResult(c,s){
+let data=JSON.parse(localStorage.getItem("quiz8u12")||"[]");
+data.push({name:document.getElementById("name").value,class:document.getElementById("class").value,correct:c,score:s,time:new Date().toLocaleString()});
+localStorage.setItem("quiz8u12",JSON.stringify(data));
+}
+
+function loadTable(){
+let data=JSON.parse(localStorage.getItem("quiz8u12")||"[]");
+let html="<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>";
+data.forEach((d,i)=>{
+html+=`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.class}</td><td>${d.correct}</td><td>${d.score}</td><td>${d.time}</td></tr>`;
+});
+document.getElementById("table").innerHTML=html;
+}
+
+function clearData(){localStorage.removeItem("quiz8u12");loadTable();}
+
+loadTable();
+</script>
+</body>
+</html>
